@@ -2,67 +2,71 @@ package ex2;
 
 import org.junit.Test;
 
-import java.io.*;
-import java.util.*;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Properties;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
-public class ConfigurationTest{
+public class ConfigurationTest {
 
 	@Test
-	public void testGoodInput() throws IOException {
+	public void testGoodInput() throws IOException, ConfigurationException {
 		String data = "interval = 10\nduration = 100\ndeparture = 200\n";
 
-		Properties input = loadInput(data);
+		Configuration config = new Configuration();
+		config.load(parseProperties(data));
 
-		Configuration props = new Configuration();
-		try {
-			props.load(input);
-		} catch (ConfigurationException e) {
-			assertTrue(false);
-			return;
-		}
-
-		assertEquals(props.interval, 10);
-		assertEquals(props.duration, 100);
-		assertEquals(props.departure, 200);
+		assertEquals(10, config.getInterval());
+		assertEquals(100, config.getDuration());
+		assertEquals(200, config.getDeparture());
 	}
+
 	@Test
 	public void testNegativeValues() throws IOException {
-		processBadInput("interval = -10\nduration = 100\ndeparture = 200\n");
-		processBadInput("interval = 10\nduration = -100\ndeparture = 200\n");
-		processBadInput("interval = 10\nduration = 100\ndeparture = -200\n");
+		assertInvalidConfiguration("interval = -10\nduration = 100\ndeparture = 200\n");
+		assertInvalidConfiguration("interval = 10\nduration = -100\ndeparture = 200\n");
+		assertInvalidConfiguration("interval = 10\nduration = 100\ndeparture = -200\n");
 	}
+
 	@Test
 	public void testInvalidDuration() throws IOException {
-		processBadInput("interval = 10\nduration = 99\ndeparture = 200\n");
+		assertInvalidConfiguration("interval = 10\nduration = 99\ndeparture = 200\n");
 	}
+
 	@Test
 	public void testInvalidDeparture() throws IOException {
-		processBadInput("interval = 10\nduration = 100\ndeparture = 199\n");
+		assertInvalidConfiguration("interval = 10\nduration = 100\ndeparture = 199\n");
 	}
 
-	private void processBadInput(String data) throws IOException {
-		Properties input = loadInput(data);
+	@Test
+	public void testMissingProperty() throws IOException {
+		assertInvalidConfiguration("duration = 100\ndeparture = 200\n");
+	}
 
-		boolean failed = false;
-		Configuration props = new Configuration();
+	@Test
+	public void testNonNumericProperty() throws IOException {
+		assertInvalidConfiguration("interval = abc\nduration = 100\ndeparture = 200\n");
+	}
+
+	private void assertInvalidConfiguration(String data) throws IOException {
+		Configuration config = new Configuration();
 		try {
-			props.load(input);
-		} catch (ConfigurationException e) {
-			failed = true;
+			config.load(parseProperties(data));
+			fail("Expected ConfigurationException to be thrown");
+		} catch (ConfigurationException expected) {
+			// Expected exception
 		}
-
-		assertTrue(failed);
 	}
-	private Properties loadInput(String data) throws IOException {
-		InputStream is = new StringBufferInputStream(data);
 
-		Properties input = new Properties();
-		input.load(is);
-		is.close();
-
-		return input;
+	private Properties parseProperties(String data) throws IOException {
+		Properties properties = new Properties();
+		try (InputStream stream = new ByteArrayInputStream(data.getBytes(StandardCharsets.UTF_8))) {
+			properties.load(stream);
+		}
+		return properties;
 	}
 }
