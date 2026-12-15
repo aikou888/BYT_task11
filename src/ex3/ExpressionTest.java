@@ -1,48 +1,54 @@
 package ex3;
 
 import org.junit.Test;
+
 import static org.junit.Assert.assertEquals;
 
 public class ExpressionTest {
 
 	@Test
 	public void testConstant() {
-		Expression e = new Expression(-43);
+		Expression e = new Constant(-43);
 
-		assertEquals(e.evaluate(), -43);
+		assertEquals(-43, e.evaluate());
 	}
+
 	@Test
 	public void testAddition() {
-		Expression e = new Expression('+', new Expression(100), new Expression(
-				-100));
-		assertEquals(e.evaluate(), 0);
-	}
-	@Test
-	public void testSubtraction() {
-		Expression e = new Expression('-', new Expression(100), new Expression(
-				-100));
-		assertEquals(e.evaluate(), 200);
-	}
-	@Test
-	public void testMultiplication() {
-		Expression e = new Expression('*', new Expression(100), new Expression(
-				-100));
-		assertEquals(e.evaluate(), -10000);
-	}
-	@Test
-	public void testDivision() {
-		Expression e = new Expression('/', new Expression(100), new Expression(
-				-100));
-		assertEquals(e.evaluate(), -1);
-	}
-	@Test
-	public void testComplexExpression() {
-		// 1+2-3*4/5
-		Expression e = new Expression('-', new Expression('+',
-				new Expression(1), new Expression(2)), new Expression('/',
-				new Expression('*', new Expression(3), new Expression(4)),
-				new Expression(5)));
-		assertEquals(e.evaluate(), 1);
+		Expression e = new Addition(new Constant(100), new Constant(-100));
+
+		assertEquals(0, e.evaluate());
 	}
 
+	@Test
+	public void testSubtraction() {
+		Expression e = new Subtraction(new Constant(100), new Constant(-100));
+
+		assertEquals(200, e.evaluate());
+	}
+
+	@Test
+	public void testMultiplication() {
+		Expression e = new Multiplication(new Constant(100), new Constant(-100));
+
+		assertEquals(-10000, e.evaluate());
+	}
+
+	@Test
+	public void testDivision() {
+		Expression e = new Division(new Constant(100), new Constant(-100));
+
+		assertEquals(-1, e.evaluate());
+	}
+
+	@Test
+	public void testComplexExpression() {
+		Expression e = new Subtraction(
+				new Addition(new Constant(1), new Constant(2)),
+				new Division(
+						new Multiplication(new Constant(3), new Constant(4)),
+						new Constant(5)));
+
+		assertEquals(1, e.evaluate());
+	}
 }
