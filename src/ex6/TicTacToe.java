@@ -1,64 +1,86 @@
 package ex6;
 
 public class TicTacToe {
-	public StringBuffer board;
+	private static final char EMPTY = '-';
+	private static final int BOARD_SIZE = 9;
+	private static final int NO_MOVE = -1;
+	private static final int[][] WINNING_LINES = {
+			{ 0, 1, 2 }, { 3, 4, 5 }, { 6, 7, 8 }, { 0, 3, 6 }, { 1, 4, 7 }, { 2, 5, 8 }, { 0, 4, 8 }, { 2, 4, 6 }
+	};
 
-	public TicTacToe(String s) {
-		board = new StringBuffer(s);
+	private final String board;
+
+	public TicTacToe(String boardState) {
+		validateBoard(boardState);
+		this.board = boardState;
 	}
 
-	public TicTacToe(String s, int position, char player) {
-		board = new StringBuffer(s);
-		board.setCharAt(position, player);
+	public TicTacToe(String boardState, int position, char player) {
+		validateBoard(boardState);
+		validatePosition(position);
+		StringBuilder updatedBoard = new StringBuilder(boardState);
+		updatedBoard.setCharAt(position, player);
+		this.board = updatedBoard.toString();
+	}
+
+	public String getBoard() {
+		return board;
+	}
+
+	public TicTacToe makeMove(int position, char player) {
+		return new TicTacToe(board, position, player);
 	}
 
 	public int suggestMove(char player) {
-		for (int i = 0; i < 9; i++) {
-			if (board.charAt(i) == '-') {
-				TicTacToe game = makeMove(i, player);
-				if (game.winner() == player)
-					return i;
-			}
+		int winningMove = findWinningMove(player);
+		if (winningMove != NO_MOVE) {
+			return winningMove;
 		}
-
-		for (int i = 0; i < 9; i++) {
-			if (board.charAt(i) == '-')
-				return i;
-		}
-
-		return -1;
+		return findFirstAvailableMove();
 	}
 
-	public TicTacToe makeMove(int i, char player) {
-		return new TicTacToe(board.toString(), i, player);
-	}
 
 	public char winner() {
-		// check for horizontal winner
-		for (int i = 0; i < 9; i += 3) {
-			if (board.charAt(i) != '-'
-					&& board.charAt(i + 1) == board.charAt(i)
-					&& board.charAt(i + 2) == board.charAt(i))
-				return board.charAt(i);
+		for (int[] line : WINNING_LINES) {
+			if (isWinningLine(line)) {
+				return board.charAt(line[0]);
+			}
 		}
-
-		// check for vertical winner
-		for (int i = 0; i < 3; ++i) {
-			if (board.charAt(i) != '-'
-					&& board.charAt(i + 3) == board.charAt(i)
-					&& board.charAt(i + 6) == board.charAt(i))
-				return board.charAt(i);
-		}
-
-		// check for diagonal winner
-		if (board.charAt(0) != '-' && board.charAt(4) == board.charAt(0)
-				&& board.charAt(8) == board.charAt(0))
-			return board.charAt(0);
-		if (board.charAt(2) != '-' && board.charAt(4) == board.charAt(2)
-				&& board.charAt(6) == board.charAt(2))
-			return board.charAt(2);
-
-		// no winner yet
-		return '-';
+		return EMPTY;
 	}
+
+	private int findWinningMove(char player) {
+		for (int i = 0; i < BOARD_SIZE; i++) {
+			if (isCellEmpty(i) && makeMove(i, player).winner() == player) {
+				return i;
+			}
+		}
+		return NO_MOVE;
+	}
+
+	private int findFirstAvailableMove() {
+		return board.indexOf(EMPTY);
+	}
+
+	private boolean isWinningLine(int[] line) {
+		char first = board.charAt(line[0]);
+		return first != EMPTY && first == board.charAt(line[1]) && first == board.charAt(line[2]);
+	}
+
+	private boolean isCellEmpty(int position) {
+		return board.charAt(position) == EMPTY;
+	}
+
+	private void validatePosition(int position) {
+		if (position < 0 || position >= BOARD_SIZE) {
+			throw new IllegalArgumentException("Position out of bounds: " + position);
+		}
+	}
+
+	private void validateBoard(String boardState) {
+		if (boardState == null || boardState.length() != BOARD_SIZE) {
+			throw new IllegalArgumentException("Board must contain exactly " + BOARD_SIZE + " characters");
+		}
+	}
+
 }
