@@ -2,11 +2,16 @@ package ex5;
 
 import org.junit.Test;
 
+import java.io.StringWriter;
+
+import static org.junit.Assert.assertEquals;
+
 public class CsvWriterTest {
 
 	@Test
 	public void testWriter() {
-		CsvWriter writer = new CsvWriter();
+		StringWriter output = new StringWriter();
+		CsvWriter writer = new CsvWriter(output);
 		String[][] lines = new String[][] {
 				new String[] {},
 				new String[] { "only one field" },
@@ -18,15 +23,19 @@ public class CsvWriterTest {
 						"multiple \"\"\" quotes\"\"" },
 				new String[] { "mixed commas, and \"quotes\"", "simple field" } };
 
-		// Expected:
-		// -- (empty line)
-		// only one field
-		// two,fields
-		// ,contents,several words included
-		// ",","embedded , commas, included","trailing comma,"
-		// """","embedded "" quotes","multiple """""" quotes"""""
-		// "mixed commas, and ""quotes""",simple field
-
 		writer.write(lines);
+
+		String ls = System.lineSeparator();
+		String expected = String.join(ls,
+				"",
+				"only one field",
+				"two,fields",
+				",contents,several words included",
+				"\",\",\"embedded , commas, included\",\"trailing comma,\"",
+				"\"\"\"\",\"embedded \"\" quotes\",\"multiple \"\"\"\"\"\" quotes\"\"\"\"\"",
+				"\"mixed commas, and \"\"quotes\"\"\",simple field"
+		) + ls;
+
+		assertEquals(expected, output.toString());
 	}
 }

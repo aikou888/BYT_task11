@@ -1,44 +1,30 @@
 package ex5;
 
+import java.io.PrintWriter;
+import java.io.Writer;
+import java.util.Objects;
+
 public class CsvWriter {
+	private final PrintWriter out;
+	private final CsvFormatter formatter;
+
 	public CsvWriter() {
+		this(new PrintWriter(System.out, true), new CsvFormatter());
+	}
+
+	public CsvWriter(Writer out) {
+		this(new PrintWriter(Objects.requireNonNull(out, "Writer must not be null"), true), new CsvFormatter());
+	}
+
+	public CsvWriter(PrintWriter out, CsvFormatter formatter) {
+		this.out = Objects.requireNonNull(out, "PrintWriter must not be null");
+		this.formatter = Objects.requireNonNull(formatter, "CsvFormatter must not be null");
 	}
 
 	public void write(String[][] lines) {
-		for (int i = 0; i < lines.length; i++)
-			writeLine(lines[i]);
-	}
-
-	private void writeLine(String[] fields) {
-		if (fields.length == 0)
-			System.out.println();
-		else {
-			writeField(fields[0]);
-
-			for (int i = 1; i < fields.length; i++) {
-				System.out.print(",");
-				writeField(fields[i]);
-			}
-			System.out.println();
+		for (String[] line : lines) {
+			out.println(formatter.formatLine(line));
 		}
-	}
-
-	private void writeField(String field) {
-		if (field.indexOf(',') != -1 || field.indexOf('\"') != -1)
-			writeQuoted(field);
-		else
-			System.out.print(field);
-	}
-
-	private void writeQuoted(String field) {
-		System.out.print('\"');
-		for (int i = 0; i < field.length(); i++) {
-			char c = field.charAt(i);
-			if (c == '\"')
-				System.out.print("\"\"");
-			else
-				System.out.print(c);
-		}
-		System.out.print('\"');
+		out.flush();
 	}
 }
